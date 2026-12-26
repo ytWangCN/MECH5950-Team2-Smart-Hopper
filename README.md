@@ -3,7 +3,31 @@
 **HKUST MECH5950 · Fall 2026 · Team 2**  
 Yi Liang, Yitong Wang, Xubo Luo, and Zhen Wang
 
-This prototype answers two questions independently. Has the material reached the height limit at several sites? Is the hopper carrying too much mass? An Arduino Uno streams four optical ranges, one ultrasonic echo and one load-cell count stream to a local web monitor. The monitor recommends an action. It has no motor or gate control.
+We built a hopper that measures the height of the material at five points and weighs the load independently. The monitor reconstructs a 3D surface and recommends when to continue loading, inspect the hopper or unload.
+
+[Report (PDF)](MECH5950_Team2_Report.pdf) · [Slides (PDF)](MECH5950_Team2_Slides.pdf) · [Hardware and wiring](HARDWARE.md)
+
+## Print the prototype
+
+[**Download the complete print kit (ZIP)**](https://github.com/ytWangCN/MECH5950-Team2-Smart-Hopper/raw/refs/heads/main/prints/Smart-Hopper-Print-Kit.zip) · [Assembly guide](prints/README.md) · [Plate layouts (PDF)](prints/assembly.pdf)
+
+| Body design (R13) | Assembled bench prototype |
+|:---:|:---:|
+| <img src="prints/views/hopper.png" alt="CAD view of the bucket, canopy and rear post" width="255"> | <img src="prints/views/bench.jpg" alt="The assembled hopper beside its live dashboard" width="455"> |
+
+Print each of the **five 3MF plates** once for a complete set of **43 pieces**. Plate 1 already excludes the earlier optical mounts. The revised mounts and scale guides are on plate 5.
+
+| 3MF project | Parts | Count |
+|---|---|---:|
+| [01 · Tray](prints/01-tray.3mf) | Weighing tray, three saddles and ultrasonic mount | 7 |
+| [02 · Frame](prints/02-frame.3mf) | Base, electronics carrier and keys | 8 |
+| [03 · Canopy](prints/03-canopy.3mf) | Sensor canopy, removable cover and rear post | 3 |
+| [04 · Bucket](prints/04-bucket.3mf) | Single-wall hopper | 1 |
+| [05 · Mounts](prints/05-mounts.3mf) | Four optical mounts and four scale guides | 24 |
+
+We used PLA, a 0.4 mm nozzle and 0.20 mm layers on a Bambu Lab H2D. Open the projects in Bambu Studio and slice them for your printer. For another slicer, import the [individual STL files](prints/stl/) in millimeters at 100% scale. The [parts list](prints/parts.csv) maps each piece to its [STEP model](prints/step/). The [FreeCAD and STEP assemblies](prints/cad/) show the mechanical interfaces.
+
+Fit the guides and scale first, then the tray, bucket and sensor canopy. The feet of the scale must rest on the bench. Keep the handle and wiring clear of the post. The [illustrated instructions](prints/README.md#assembly) show how to fit the clips and check the scale after assembly.
 
 ## Replay a bench run
 
