@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Hopper · MECH5950</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="bar shell">
+<svg class="brand" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+<path d="m5 13 17-9 17 9-17 10Z M5 13v17l17 10 17-10V13 M22 23v17"/><path d="M10 16v11l8 5V21ZM34 16v11l-8 5V21Z" fill="currentColor" stroke="none"/><circle cx="22" cy="12.7" r="3" fill="#eb8139" stroke="none"/></svg>
+<div class="name"><h1>Smart Hopper</h1><span>MECH5950 <b>/</b> TEAM 2</span></div>
+<div class="connect"><span id="link"><i></i>Connecting</span><time id="updated">--:--:--</time></div>
+<button aria-label="Decision rules" id="help" class="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>Decision rules</button>
+</div></header>
+<main class="shell">
+<div id="replay" hidden>Recorded data replay. Readings and decisions refer to the saved run.</div>
+<div class="top">
+<section class="surface">
+<div class="topbar"><h2>Surface estimate <small id="points">0 / 5 sites</small><small>mm</small></h2>
+<div class="seg"><button id="iso" aria-pressed="true">3D</button><button id="plan" aria-pressed="false">Top</button></div></div>
+<div id="drawing">
+<canvas id="surface" tabindex="0" aria-label="Estimated surface. Drag or use arrow keys to rotate. Double-click to reset. See table for readings."></canvas>
+<div class="axis"><span class="symbol">↔</span> Drag to rotate</div>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 4v7h7"/></svg></button>
+</div>
+<div class="legend"><span><i></i>Measured</span><span><i class="square"></i>Interpolated</span><span><i class="fade"></i>Extrapolated</span><span><i class="dash"></i>Full at <em id="line">153</em> mm</span></div>
+</section>
+<section class="summary" aria-label="Current status">
+<div id="verdict" data-state="OFFLINE">
+<div class="verdict-title"><span>Decision</span><span id="valid">Waiting</span></div>
+<div class="result"><svg id="sign" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18"/><path id="glyph" d="M12 20h16"/></svg><strong id="status" aria-live="polite">Connecting</strong><span id="action"></span></div>
+<p id="why">Waiting for the Uno.</p>
+</div>
+<div class="meter">
+<div class="caption"><h3>Payload</h3><span id="weightLine">Limit 6.00 kg</span></div>
+<div class="value"><output id="weight">—</output> g</div>
+<div class="track"><div id="wbar"></div></div>
+<div class="caption sub"><span id="range">Bounds —</span><span id="weightInfo">HX711</span></div>
+</div>
+<div class="meter">
+<div class="caption"><h3>Mean optical height</h3><span id="depth">Depth 180 mm</span></div>
+<div class="value"><output id="height">—</output> mm <span id="fraction"></span></div>
+<div class="track"><div id="hbar"></div><i id="mark"></i></div>
+<div class="caption sub"><span id="votes">Votes —</span><span id="usQuality">Center echo —</span></div>
+</div>
+</section>
+</div>
+<section class="channels">
+<div class="table-title"><h2>Sensor readings <small id="interval"></small></h2><a id="export" class="button" href="/export.csv" download="hopper.csv"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</a></div>
+<table><thead><tr><th>Sensor</th><th>Position</th><th>Samples</th><th>Range / counts</th><th>Height / mass</th><th>Last 60 s</th><th>Status</th></tr></thead><tbody id="readings"></tbody></table>
+</section>
+<footer><span id="device">Arduino Uno · Waiting</span><span>The five-site map extrapolates near the walls. Neither the map nor the mean height controls the decision.</span></footer>
+</main>
+<dialog id="logic" aria-labelledby="title">
+<div class="dialog-title"><h2 id="title">How the monitor decides</h2><button id="close" aria-label="Close">×</button></div>
+<div class="explain">
+<h3>Two reasons to unload</h3>
+<p>After startup or an abrupt change the monitor waits 500 ms. A valid mass lower bound of at least 6 kg takes priority, even if a sensor is blocked. The 6 kg setting has no load certification.</p>
+<p>The height threshold is 153 mm, or 85% of 180 mm. At least three of the same optical sensors must reach it twice in succession. The center echo must also reach the line and agree within 30 mm of the median height of the voting sensors.</p>
+<p>Continued loading requires all four optical channels below the line twice and a valid upper mass estimate below 6 kg. Other unresolved cases require review. A trusted center reading needs at least four valid echoes in the last five pings over at most 500 ms, with a scaled median absolute deviation of at most 8 mm.</p>
+<h3>From samples to estimates</h3>
+<p>Height equals empty range minus measured range. The CH2 to CH5 and center baselines are 267, 301, 281, 268 and 227.066 mm. Optical readings use a two-scan median. The median echo width in microseconds is multiplied by 0.1715 to obtain millimeters. Signed heights show drift.</p>
+<p>The last six counts give median N. Estimated mass is (N + 82967) × 203 / 44535 g. The bounds are m − 70 and (m + 70) / 0.97, clipped at zero. The 70 g allowance and 3% bypass are assumptions. Restarting does not tare the scale.</p>
+<p>Ranges under 50 mm, over 600 mm, or more than 30 mm beyond the empty baseline are invalid. Diagnostic values may still appear in orange.</p>
+<h3>Reading the map</h3>
+<p>In the default view CH2 is at the upper left. CH3, CH4 and CH5 follow clockwise. Each optical site is 35 mm from center on both axes. The display uses inverse-square distance weights. Shaded areas lie outside the measured polygon. At least three noncollinear sites are needed to draw a surface.</p>
+<p>The map clips heights to 0–210 mm. The mean clips four optical heights to 0–180 mm before averaging. Values in the table retain their sign. The probes can miss voids or local piles, so the percentage expresses height only.</p>
+<p>CSV export covers up to ten minutes of the current session. The system does not actuate a gate.</p>
+</div></dialog>
+<script src="/surface.js"></script><script src="/app.js"></script>
+</body></html>
